@@ -21,7 +21,7 @@ char *cshell_read_line() {
     // stops infinite loop on ctrl-d
     if (ch == EOF && position == 0) {
       free(buffer);
-      return buffer;
+      exit(EXIT_SUCCESS);
     }
 
     // if we hit eof or new line we replace it with a null
