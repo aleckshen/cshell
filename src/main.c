@@ -18,6 +18,12 @@ char *cshell_read_line() {
     // read character
     ch = getchar();
 
+    // stops infinite loop on ctrl-d
+    if (ch == EOF && position == 0) {
+      free(buffer);
+      return buffer;
+    }
+
     // if we hit eof or new line we replace it with a null
     // terminator and return
     if (ch == EOF || ch == '\n') {
