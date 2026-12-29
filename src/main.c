@@ -39,7 +39,7 @@ char **cshell_split_line(char *line) {
   return tokens;
 }
 
-char *cshell_read_line() {
+char *cshell_read_line(void) {
   int bufsize = CSHELL_RL_BUFSIZE;
   int position = 0;
   char *buffer = malloc(sizeof(char) * bufsize);
