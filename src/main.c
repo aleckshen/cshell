@@ -1,7 +1,43 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define CSHELL_RL_BUFSIZE 1024
+#define CSHELL_TOK_BUFSIZE 64
+#define CSHELL_TOK_DELIM " \t\r\n\a"
+
+char **cshell_split_line(char *line) {
+  int bufsize = CSHELL_TOK_BUFSIZE;
+  int position = 0;
+  char **tokens = malloc(sizeof(char *) * bufsize);
+  char *token;
+
+  if (!tokens) {
+    fprintf(stderr, "cshell: allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+
+  token = strtok(line, CSHELL_TOK_DELIM);
+  while (token != NULL) {
+    tokens[position] = token;
+    position++;
+
+    if (position >= bufsize) {
+      bufsize += CSHELL_TOK_BUFSIZE;
+      tokens = realloc(tokens, bufsize * sizeof(char *));
+
+      if (!tokens) {
+        fprintf(stderr, "cshell: allocation error\n");
+        exit(EXIT_FAILURE);
+      }
+    }
+
+    token = strtok(NULL, CSHELL_TOK_DELIM);
+  }
+
+  tokens[position] = NULL;
+  return tokens;
+}
 
 char *cshell_read_line() {
   int bufsize = CSHELL_RL_BUFSIZE;
