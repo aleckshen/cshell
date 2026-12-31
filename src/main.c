@@ -81,6 +81,23 @@ int cshell_launch(char **args) {
   return 1;
 }
 
+int cshell_execute(char **args) {
+  int i;
+
+  if (args[0] == NULL) {
+    // empty command entered
+    return 1;
+  }
+
+  for (i = 0; i < cshell_num_builtins(); i++) {
+    if (strcmp(args[0], builtin_str[i]) == 0) {
+      return (*builtin_func[i])(args);
+    }
+  }
+
+  return cshell_launch(args);
+}
+
 char **cshell_split_line(char *line) {
   int bufsize = CSHELL_TOK_BUFSIZE;
   int position = 0;
@@ -161,22 +178,17 @@ char *cshell_read_line(void) {
 void cshell_loop(void) {
   char *line;
   char **args;
-  // int status;
+  int status;
 
   do {
     printf("> ");
     line = cshell_read_line();
     args = cshell_split_line(line);
-
-    for (char **p = args; *p != NULL; p++) {
-      printf("%s\n", *p);
-    }
-
-    // status = cshell_execute(args);
+    status = cshell_execute(args);
 
     free(line);
     free(args);
-  } while (1);
+  } while (status);
 }
 
 int main(void) {
