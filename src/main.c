@@ -8,6 +8,36 @@
 #define CSHELL_TOK_BUFSIZE 64
 #define CSHELL_TOK_DELIM " \t\r\n\a"
 
+int cshell_cd(char **args);
+int cshell_help(char **args);
+int cshell_exit(char **args);
+
+char *builtin_str[] = {
+    "cd",
+    // "help",
+    // "exit",
+};
+
+int (*builtin_func[])(char **) = {
+    &cshell_cd,
+    // &cshell_help,
+    // &cshell_exit,
+};
+
+int cshell_num_builtins() { return sizeof(builtin_func) / sizeof(char *); }
+
+int cshell_cd(char **args) {
+  if (args[1] == NULL) {
+    fprintf(stderr, "cshell: expected argument to \"cd\"\n");
+  } else {
+    if (chdir(args[1]) != 0) {
+      perror("cshell");
+    }
+  }
+
+  return 1;
+}
+
 int cshell_launch(char **args) {
   pid_t pid;
   int status;
