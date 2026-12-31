@@ -1,10 +1,36 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #define CSHELL_RL_BUFSIZE 1024
 #define CSHELL_TOK_BUFSIZE 64
 #define CSHELL_TOK_DELIM " \t\r\n\a"
+
+int cshell_launch(char **args) {
+  pid_t pid;
+  int status;
+
+  pid = fork();
+  if (pid == 0) {
+    // child process
+    if (execvp(args[0], args) == -1) {
+      perror("cshell");
+    }
+    exit(EXIT_FAILURE);
+  } else if (pid < 0) {
+    // error with forking
+    perror("cshell");
+  } else {
+    // parent process
+    do {
+      waitpid(pid, &status, WUNTRACED);
+    } while (!WIFEXITED(status) && !WIFSIGNALED(status));
+  }
+
+  return 1;
+}
 
 char **cshell_split_line(char *line) {
   int bufsize = CSHELL_TOK_BUFSIZE;
@@ -85,17 +111,22 @@ char *cshell_read_line(void) {
 
 void cshell_loop(void) {
   char *line;
-  // char **args;
+  char **args;
   // int status;
 
   do {
     printf("> ");
     line = cshell_read_line();
-    // args = chsell_split_line(line);
+    args = cshell_split_line(line);
+
+    for (char **p = args; *p != NULL; p++) {
+      printf("%s\n", *p);
+    }
+
     // status = cshell_execute(args);
 
     free(line);
-    // free(args);
+    free(args);
   } while (1);
 }
 
