@@ -15,13 +15,13 @@ int cshell_exit(char **args);
 char *builtin_str[] = {
     "cd",
     "help",
-    // "exit",
+    "exit",
 };
 
 int (*builtin_func[])(char **) = {
     &cshell_cd,
     &cshell_help,
-    // &cshell_exit,
+    &cshell_exit,
 };
 
 int cshell_num_builtins() { return sizeof(builtin_func) / sizeof(char *); }
@@ -50,6 +50,11 @@ int cshell_help(char **args) {
 
   printf("use the man command for info on other programs\n");
   return 1;
+}
+
+int cshell_exit(char **args) {
+  (void)args;
+  return 0;
 }
 
 int cshell_launch(char **args) {
