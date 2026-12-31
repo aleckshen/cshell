@@ -14,13 +14,13 @@ int cshell_exit(char **args);
 
 char *builtin_str[] = {
     "cd",
-    // "help",
+    "help",
     // "exit",
 };
 
 int (*builtin_func[])(char **) = {
     &cshell_cd,
-    // &cshell_help,
+    &cshell_help,
     // &cshell_exit,
 };
 
@@ -35,6 +35,20 @@ int cshell_cd(char **args) {
     }
   }
 
+  return 1;
+}
+
+int cshell_help(char **args) {
+  (void)args;
+  int i;
+  printf("aleck's cshell\n");
+  printf("the following commands are builtin:\n");
+
+  for (i = 0; i < cshell_num_builtins(); i++) {
+    printf(" %s\n", builtin_str[i]);
+  }
+
+  printf("use the man command for info on other programs\n");
   return 1;
 }
 
