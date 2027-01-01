@@ -41,14 +41,14 @@ int cshell_cd(char **args) {
 int cshell_help(char **args) {
   (void)args;
   int i;
-  printf("aleck's cshell\n");
-  printf("the following commands are builtin:\n");
+  printf("welcome to aleck's cshell!\n");
+  printf("\nthe following commands are builtin:\n");
 
   for (i = 0; i < cshell_num_builtins(); i++) {
-    printf(" %s\n", builtin_str[i]);
+    printf("- %s\n", builtin_str[i]);
   }
 
-  printf("use the man command for info on other programs\n");
+  printf("\nuse the man command for info on other programs\n");
   return 1;
 }
 
