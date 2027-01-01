@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -181,7 +182,15 @@ void cshell_loop(void) {
   int status;
 
   do {
-    printf("> ");
+    char cwd[PATH_MAX];
+
+    if (getcwd(cwd, sizeof(cwd)) != NULL) {
+      printf("%s > ", cwd);
+    } else {
+      perror("getcwd() error");
+      printf("> ");
+    }
+
     line = cshell_read_line();
     args = cshell_split_line(line);
     status = cshell_execute(args);
