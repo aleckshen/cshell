@@ -2,12 +2,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include <sys/wait.h>
 #include <unistd.h>
 
-#define CSHELL_RL_BUFSIZE 1024
-#define CSHELL_TOK_BUFSIZE 64
-#define CSHELL_TOK_DELIM " \t\r\n\a"
+#include "input.h"
 
 int cshell_cd(char **args);
 int cshell_help(char **args);
@@ -97,83 +96,6 @@ int cshell_execute(char **args) {
   }
 
   return cshell_launch(args);
-}
-
-char **cshell_split_line(char *line) {
-  int bufsize = CSHELL_TOK_BUFSIZE;
-  int position = 0;
-  char **tokens = malloc(sizeof(char *) * bufsize);
-  char *token;
-
-  if (!tokens) {
-    fprintf(stderr, "cshell: allocation error\n");
-    exit(EXIT_FAILURE);
-  }
-
-  token = strtok(line, CSHELL_TOK_DELIM);
-  while (token != NULL) {
-    tokens[position] = token;
-    position++;
-
-    if (position >= bufsize) {
-      bufsize += CSHELL_TOK_BUFSIZE;
-      tokens = realloc(tokens, bufsize * sizeof(char *));
-
-      if (!tokens) {
-        fprintf(stderr, "cshell: allocation error\n");
-        exit(EXIT_FAILURE);
-      }
-    }
-
-    token = strtok(NULL, CSHELL_TOK_DELIM);
-  }
-
-  tokens[position] = NULL;
-  return tokens;
-}
-
-char *cshell_read_line(void) {
-  int bufsize = CSHELL_RL_BUFSIZE;
-  int position = 0;
-  char *buffer = malloc(sizeof(char) * bufsize);
-  int ch;
-
-  if (!buffer) {
-    fprintf(stderr, "cshell: allocation error\n");
-    exit(EXIT_FAILURE);
-  }
-
-  while (1) {
-    // read character
-    ch = getchar();
-
-    // stops infinite loop on ctrl-d
-    if (ch == EOF && position == 0) {
-      free(buffer);
-      exit(EXIT_SUCCESS);
-    }
-
-    // if we hit eof or new line we replace it with a null
-    // terminator and return
-    if (ch == EOF || ch == '\n') {
-      buffer[position] = '\0';
-      return buffer;
-    } else {
-      buffer[position] = ch;
-    }
-    position++;
-
-    // if we exceed buffer size we reallocate memory
-    if (position >= bufsize) {
-      bufsize += CSHELL_RL_BUFSIZE;
-      buffer = realloc(buffer, bufsize);
-
-      if (!buffer) {
-        fprintf(stderr, "cshell: allocation error\n");
-        exit(EXIT_FAILURE);
-      }
-    }
-  }
 }
 
 void cshell_loop(void) {
