@@ -1,6 +1,6 @@
 # cshell
 
-mini unix shell written in c for fun
+mini unix shell written in C for fun
 
 # how to run
 
